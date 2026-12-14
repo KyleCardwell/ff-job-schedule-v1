@@ -130,7 +130,7 @@ const AdminDashboard = () => {
         label: "Materials",
         path: PATHS.MANAGE_MATERIALS,
         component: MaterialsSettings,
-        props: { maxWidthClass: "max-w-[1200px]" },
+        props: { maxWidthClass: "max-w-[1280px]" },
         requiresAdmin: true,
         requiresFeatureToggle: "enable_estimates",
       },
