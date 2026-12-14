@@ -18,6 +18,14 @@ export const fetchSheetGoodsSuccess = (materialList) => ({
   payload: materialList,
 });
 
+// sheet_kind / edgeband are read by the cabinetry designer (MATERIALS-PLAN MT1); blank saves as null.
+const withDesignerFields = (item) => ({
+  ...item,
+  sheet_kind: item.sheet_kind || null,
+  hardwood_in_stock: item.hardwood_in_stock === true,
+  edgeband: typeof item.edgeband === "string" && item.edgeband.trim() ? item.edgeband.trim() : null,
+});
+
 // Async action to fetch sheet goods from Supabase
 export const fetchSheetGoods = () => async (dispatch, getState) => {
   try {
@@ -29,7 +37,7 @@ export const fetchSheetGoods = () => async (dispatch, getState) => {
     const { data, error } = await supabase
       .from("wood_catalog")
       .select(
-        "id, name, width, height, thickness, area, sheet_price, bd_ft_price, box_mat, face_mat, five_piece, slab_door, needs_finish"
+        "id, name, width, height, thickness, area, sheet_price, bd_ft_price, box_mat, face_mat, five_piece, slab_door, needs_finish, sheet_kind, edgeband, hardwood_in_stock"
       )
       .eq("team_id", teamId)
       .order("name", { ascending: true });
@@ -73,7 +81,7 @@ export const saveSheetGoods =
         if (item.isNew) {
           // New item - remove metadata fields and computed fields
           const { id, isNew, markedForDeletion, area, ...itemData } = item;
-          toAdd.push({ ...itemData, team_id: teamId });
+          toAdd.push({ ...withDesignerFields(itemData), team_id: teamId });
         } else {
           // Check if changed
           const originalItem = originalItems.find(
@@ -81,7 +89,7 @@ export const saveSheetGoods =
           );
           if (originalItem && !isEqual(originalItem, item)) {
             const { isNew, markedForDeletion, area, ...itemData } = item;
-            toUpdate.push({ ...itemData, updated_at: new Date() });
+            toUpdate.push({ ...withDesignerFields(itemData), updated_at: new Date() });
           }
         }
       });

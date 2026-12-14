@@ -22,6 +22,14 @@ import GenerateSettingsPdf from "./GenerateSettingsPdf.jsx";
 import SettingsList from "./SettingsList.jsx";
 import SettingsSection from "./SettingsSection.jsx";
 
+// What this material's sheet is: wood_catalog.sheet_kind (cabinetry designer, MATERIALS-PLAN MT-D1).
+// Hardwood is the Bd Ft $ column; painted vs stained is the designer's finish, not the material.
+const SHEET_KINDS = [
+  { value: "melamine", label: "Melamine" },
+  { value: "veneer", label: "Veneer" },
+  { value: "mdf", label: "MDF" },
+];
+
 const MaterialsSettings = forwardRef((props, ref) => {
   const { maxWidthClass } = props;
   const dispatch = useDispatch();
@@ -117,6 +125,9 @@ const MaterialsSettings = forwardRef((props, ref) => {
       five_piece: false,
       slab_door: false,
       needs_finish: false,
+      sheet_kind: null,
+      edgeband: null,
+      hardwood_in_stock: false,
       isNew: true,
     };
     setLocalSheetGoods((prev) => [...prev, newItem]);
@@ -409,7 +420,7 @@ const MaterialsSettings = forwardRef((props, ref) => {
     {
       field: "name",
       label: "Name",
-      width: "240px",
+      width: "220px",
       type: "text",
       placeholder: "Material name",
       hasError: (item) => !!getItemErrors(item.id, "sheet").name,
@@ -524,6 +535,47 @@ const MaterialsSettings = forwardRef((props, ref) => {
         />
       ),
     },
+    // Read by the cabinetry designer: where parts are ordered from, and known banding (MT1).
+    {
+      field: "sheet_kind",
+      label: "Sheet kind",
+      width: "100px",
+      render: (item, onChange) => (
+        <select
+          value={item.sheet_kind || ""}
+          onChange={(e) => onChange("sheet_kind", e.target.value || null)}
+          className="w-full bg-slate-600 text-slate-200 px-1 py-1 my-2 text-sm"
+          disabled={item.markedForDeletion}
+        >
+          <option value="">—</option>
+          {SHEET_KINDS.map(({ value, label }) => (
+            <option key={value} value={value}>{label}</option>
+          ))}
+        </select>
+      ),
+    },
+    {
+      field: "hardwood_in_stock",
+      label: "HW Stock",
+      width: "60px",
+      render: (item, onChange) => (
+        <input
+          type="checkbox"
+          checked={item.hardwood_in_stock || false}
+          onChange={(e) => onChange("hardwood_in_stock", e.target.checked)}
+          className="h-5 w-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+          disabled={item.markedForDeletion}
+          title="Hardwood kept in stock: fillers, toe kick, top mold and light rail are shop-built"
+        />
+      ),
+    },
+    {
+      field: "edgeband",
+      label: "Edgeband",
+      width: "100px",
+      type: "text",
+      placeholder: "Vendor's choice",
+    },
   ];
 
   // Column definitions for Drawer Box Materials
@@ -597,6 +649,9 @@ const MaterialsSettings = forwardRef((props, ref) => {
                     { field: "five_piece", label: "5pc", width: 30 },
                     { field: "slab_door", label: "Slab", width: 35 },
                     { field: "needs_finish", label: "Finish", width: 40 },
+                    { field: "sheet_kind", label: "Kind", width: 55, format: (v) => SHEET_KINDS.find((kind) => kind.value === v)?.label ?? "-" },
+                    { field: "hardwood_in_stock", label: "Stock", width: 35 },
+                    { field: "edgeband", label: "Edgeband", width: 55, format: (v) => v || "-" },
                   ],
                   items: localSheetGoods,
                 },
